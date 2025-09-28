@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% block title %}New Appointment{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Book New Appointment</h1>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Patient</label>
+                <select name="patient_id" class="form-select" required>
+                    <option value="" disabled selected>Select a patient...</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.patient_id }}">{{ patient.patient_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Doctor</label>
+                <select name="doctor_id" class="form-select" required>
+                    <option value="" disabled selected>Select a doctor...</option>
+                    {% for doctor in doctors %}
+                    <option value="{{ doctor.doctor_id }}">{{ doctor.doctor_name }} - {{ doctor.specialization }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Appointment Date & Time</label>
+                <input type="datetime-local" class="form-control" name="appointment_date" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Reason for Visit</label>
+                <textarea class="form-control" name="reason" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Book Appointment</button>
+            <a href="{{ url_for('list_appointments') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "layout.html" %}
+{% block title %}Consultation{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Consultation for: {{ appointment.patient_name }}</h1>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">Patient Details</div>
+    <div class="card-body">
+        <strong>Age:</strong> {{ age if age is not none else 'N/A' }} years<br>
+        <strong>Medical History:</strong> {{ appointment.medical_history or 'None' }}
+    </div>
+</div>
+
+<form method="POST">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header"><h5>Doctor's Notes</h5></div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label">Diagnosis</label>
+                <textarea name="diagnosis" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Additional Notes</label>
+                <textarea name="notes" class="form-control" rows="2"></textarea>
+            </div>
+             <div class="mb-3">
+                <label class="form-label">Consultation Fee</label>
+                <input type="number" step="0.01" name="consultation_fee" class="form-control" value="{{ appointment.consultation_fee }}" required>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header"><h5>Prescription & Pharmacy Items</h5></div>
+        <div class="card-body">
+             <div class="mb-3">
+                <label class="form-label">Prescription Details (e.g., "1 tab after lunch")</label>
+                <textarea name="prescription_details" class="form-control" rows="2"></textarea>
+            </div>
+            <hr>
+            <h6>Add Medicines to Invoice</h6>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label">Select Medicine</label>
+                    <select id="pharmacy-item-selector" class="form-select">
+                        <option selected disabled>Choose an item...</option>
+                        {% for item in pharmacy_items %}
+                            <option value="{{ item.item_id }}" data-price="{{ item.price }}" data-name="{{ item.item_name }}">
+                                {{ item.item_name }} (Stock: {{ item.quantity }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" id="pharmacy-item-qty" class="form-control" value="1" min="1">
+                </div>
+                <div class="col-md-4">
+                    <button type="button" class="btn btn-success" id="add-item-btn">Add Medicine</button>
+                </div>
+            </div>
+            <table class="table mt-3">
+                <thead><tr><th>Medicine</th><th>Quantity</th></tr></thead>
+                <tbody id="prescription-items-table">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary btn-lg">Complete Consultation & Generate Invoice</button>
+    </div>
+</form>
+
+<script>
+    // JavaScript to handle adding pharmacy items dynamically
+    const addItemBtn = document.getElementById('add-item-btn');
+    const itemSelector = document.getElementById('pharmacy-item-selector');
+    const itemQtyInput = document.getElementById('pharmacy-item-qty');
+    const prescriptionTable = document.getElementById('prescription-items-table');
+
+    addItemBtn.addEventListener('click', () => {
+        const selectedOption = itemSelector.options[itemSelector.selectedIndex];
+        if (!selectedOption || selectedOption.disabled) return;
+
+        const itemId = selectedOption.value;
+        const name = selectedOption.dataset.name;
+        const qty = itemQtyInput.value;
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>
+                ${name}
+                <input type="hidden" name="item_id[]" value="${itemId}">
+            </td>
+            <td>
+                ${qty}
+                <input type="hidden" name="quantity[]" value="${qty}">
+            </td>
+        `;
+        prescriptionTable.appendChild(row);
+    });
+</script>
+{% endblock %}

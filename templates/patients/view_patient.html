@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block title %}Patient Profile{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2">Patient Profile: {{ patient.patient_name }}</h1>
+    <div>
+        <a href="{{ url_for('edit_patient', patient_id=patient.patient_id) }}" class="btn btn-secondary"><i class="bi bi-pencil-square"></i> Edit Patient</a>
+        <a href="{{ url_for('list_patients') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to List</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5>Patient Details</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Patient ID</dt>
+            <dd class="col-sm-9">{{ patient.patient_id }}</dd>
+
+            <dt class="col-sm-3">Full Name</dt>
+            <dd class="col-sm-9">{{ patient.patient_name }}</dd>
+
+            <dt class="col-sm-3">Date of Birth</dt>
+            <dd class="col-sm-9">{{ patient.date_of_birth.strftime('%B %d, %Y') if patient.date_of_birth else 'Not Provided' }}</dd>
+
+            <dt class="col-sm-3">Gender</dt>
+            <dd class="col-sm-9">{{ patient.gender }}</dd>
+
+            <dt class="col-sm-3">Contact Information</dt>
+            <dd class="col-sm-9">{{ patient.contact_info or 'Not Provided' }}</dd>
+
+            <dt class="col-sm-3">Registered On</dt>
+            <dd class="col-sm-9">{{ patient.created_at.strftime('%d-%m-%Y %I:%M %p') if patient.created_at else 'N/A' }}</dd>
+
+            <dt class="col-sm-3">Initial Medical History</dt>
+            <dd class="col-sm-9"><pre>{{ patient.medical_history or 'None' }}</pre></dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5>Medical & Appointment History</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">No medical records found. Records will appear here after doctor consultations.</p>
+    </div>
+</div>
+{% endblock %}

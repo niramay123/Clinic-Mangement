@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block title %}Register Patient{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Register New Patient</h1>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" name="patient_name" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Date of Birth</label>
+                    <input type="date" class="form-control" name="date_of_birth">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Gender</label>
+                    <select name="gender" class="form-select">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Contact Info (Phone/Email)</label>
+                    <input type="text" class="form-control" name="contact_info">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Initial Medical History (e.g., allergies)</label>
+                <textarea class="form-control" name="medical_history" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Register Patient</button>
+            <a href="{{ url_for('list_patients') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

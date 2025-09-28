@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+{% block title %}Manage Doctors{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2">Manage Doctors</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5>Existing Doctor Profiles</h5></div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead><tr><th>ID</th><th>Name</th><th>Specialization</th><th>Linked Account</th></tr></thead>
+                    <tbody>
+                        {% for doctor in doctors %}
+                        <tr>
+                            <td>{{ doctor.doctor_id }}</td>
+                            <td>{{ doctor.doctor_name }}</td>
+                            <td>{{ doctor.specialization }}</td>
+                            <td>
+                                {% if doctor.username %}
+                                    <span class="badge bg-success">{{ doctor.username }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Not Linked</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5>Create New Doctor Profile</h5></div>
+            <div class="card-body">
+                <form action="{{ url_for('add_doctor') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Doctor's Full Name</label>
+                        <input type="text" name="doctor_name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Specialization</label>
+                        <input type="text" name="specialization" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Link to User Account</label>
+                        <select name="user_id" class="form-select" required>
+                            <option value="" disabled selected>Select a Doctor user...</option>
+                            {% for user in unlinked_users %}
+                                <option value="{{ user.user_id }}">{{ user.username }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Only users with the 'Doctor' role who are not yet linked will appear here.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create and Link Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

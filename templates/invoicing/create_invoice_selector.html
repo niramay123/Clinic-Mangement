@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block title %}Create Invoice{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Create New Invoice</h1>
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5>Step 1: Select a Patient</h5>
+    </div>
+    <div class="card-body">
+        <p>Select a patient below to generate a new invoice. Only patients with completed but un-invoiced appointments are shown.</p>
+        <form id="patient-select-form">
+            <div class="input-group">
+                <select id="patient-selector" class="form-select">
+                    <option selected disabled>Choose a patient...</option>
+                    {% for patient in patients %}
+                        <option value="{{ patient.patient_id }}">{{ patient.patient_name }} (ID: {{ patient.patient_id }})</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-primary" type="button" id="go-to-invoice-btn">Create Invoice</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('go-to-invoice-btn').addEventListener('click', function() {
+        const patientId = document.getElementById('patient-selector').value;
+        if (patientId) {
+            window.location.href = '/invoicing/new/' + patientId;
+        } else {
+            alert('Please select a patient first.');
+        }
+    });
+</script>
+{% endblock %}

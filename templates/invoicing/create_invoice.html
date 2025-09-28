@@ -1,0 +1,166 @@
+{% extends "layout.html" %}
+{% block title %}New Invoice for {{ patient.patient_name }}{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">New Invoice for: {{ patient.patient_name }}</h1>
+<form method="POST">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5><i class="bi bi-person-check-fill"></i> Doctor Consultations to Bill</h5>
+        </div>
+        <div class="card-body">
+            {% if appointments %}
+                <table class="table">
+                    <thead><tr><th>Date</th><th>Doctor</th><th>Reason</th><th class="text-end">Fee</th></tr></thead>
+                    <tbody>
+                    {% for appt in appointments %}
+                        <tr>
+                            <td>
+                                <input type="hidden" name="appointment_ids" value="{{ appt.appointment_id }}">
+                                <input type="hidden" name="appointment_fee_{{ appt.appointment_id }}" value="{{ appt.consultation_fee }}">
+                                {{ appt.appointment_date.strftime('%d-%m-%Y') }}
+                            </td>
+                            <td>{{ appt.doctor_name }}</td>
+                            <td>{{ appt.reason }}</td>
+                            <td class="text-end consultation-fee" data-fee="{{ appt.consultation_fee }}">₹{{ "%.2f"|format(appt.consultation_fee) }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="text-muted">No completed appointments to bill for this patient.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5><i class="bi bi-capsule"></i> Add Pharmacy Items</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label">Select Medicine</label>
+                    <select id="pharmacy-item-selector" class="form-select">
+                        <option selected disabled>Choose an item...</option>
+                        {% for item in pharmacy_items %}
+                            <option value="{{ item.item_id }}" data-price="{{ item.price }}" data-name="{{ item.item_name }}">
+                                {{ item.item_name }} (Stock: {{ item.quantity }}) - ₹{{ "%.2f"|format(item.price) }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" id="pharmacy-item-qty" class="form-control" value="1" min="1">
+                </div>
+                <div class="col-md-4">
+                    <button type="button" class="btn btn-success" id="add-item-btn">Add to Invoice</button>
+                </div>
+            </div>
+            <hr>
+            <h6>Invoice Items</h6>
+            <table class="table">
+                <thead><tr><th>Description</th><th>Quantity</th><th class="text-end">Unit Price</th><th class="text-end">Total</th><th></th></tr></thead>
+                <tbody id="invoice-items-table">
+                    </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td colspan="3" class="text-end">Subtotal:</td>
+                        <td id="subtotal" class="text-end">₹0.00</td>
+                        <td></td>
+                    </tr>
+                    <tr class="fw-bold fs-5">
+                        <td colspan="3" class="text-end">Grand Total:</td>
+                        <td id="grandtotal" class="text-end">₹0.00</td>
+                        <td>
+                            <input type="hidden" name="total_amount" id="total_amount_input" value="0">
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary btn-lg">Save and Generate Invoice</button>
+        <a href="{{ url_for('create_invoice_selector') }}" class="btn btn-secondary btn-lg">Cancel</a>
+    </div>
+</form>
+
+<script>
+    const addItemBtn = document.getElementById('add-item-btn');
+    const itemSelector = document.getElementById('pharmacy-item-selector');
+    const itemQtyInput = document.getElementById('pharmacy-item-qty');
+    const invoiceTable = document.getElementById('invoice-items-table');
+    const subtotalEl = document.getElementById('subtotal');
+    const grandtotalEl = document.getElementById('grandtotal');
+    const totalAmountInput = document.getElementById('total_amount_input');
+
+    function calculateTotal() {
+        let subtotal = 0;
+        let consultationTotal = 0;
+        
+        document.querySelectorAll('.pharmacy-item-row .item-total').forEach(el => {
+            subtotal += parseFloat(el.dataset.total);
+        });
+
+        document.querySelectorAll('.consultation-fee').forEach(el => {
+            consultationTotal += parseFloat(el.dataset.fee);
+        });
+
+        const grandTotal = subtotal + consultationTotal;
+        
+        subtotalEl.innerText = '₹' + subtotal.toFixed(2);
+        grandtotalEl.innerText = '₹' + grandTotal.toFixed(2);
+        totalAmountInput.value = grandTotal.toFixed(2);
+    }
+
+    addItemBtn.addEventListener('click', () => {
+        const selectedOption = itemSelector.options[itemSelector.selectedIndex];
+        if (!selectedOption || selectedOption.disabled) {
+            alert('Please select a medicine.');
+            return;
+        }
+
+        const itemId = selectedOption.value;
+        const name = selectedOption.dataset.name;
+        const price = parseFloat(selectedOption.dataset.price);
+        const qty = parseInt(itemQtyInput.value);
+        const total = price * qty;
+        
+        const row = document.createElement('tr');
+        row.classList.add('pharmacy-item-row');
+        row.innerHTML = `
+            <td>
+                ${name}
+                <input type="hidden" name="item_id[]" value="${itemId}">
+                <input type="hidden" name="description[]" value="${name}">
+            </td>
+            <td>
+                ${qty}
+                <input type="hidden" name="quantity[]" value="${qty}">
+            </td>
+            <td class="text-end">
+                ₹${price.toFixed(2)}
+                <input type="hidden" name="price[]" value="${price.toFixed(2)}">
+            </td>
+            <td class="text-end item-total" data-total="${total.toFixed(2)}">₹${total.toFixed(2)}</td>
+            <td><button type="button" class="btn btn-sm btn-danger remove-item-btn">X</button></td>
+        `;
+        invoiceTable.appendChild(row);
+        calculateTotal();
+        itemSelector.selectedIndex = 0;
+        itemQtyInput.value = 1;
+    });
+    
+    invoiceTable.addEventListener('click', (e) => {
+        if (e.target.classList.contains('remove-item-btn')) {
+            e.target.closest('tr').remove();
+            calculateTotal();
+        }
+    });
+
+    // Initial calculation on page load
+    document.addEventListener('DOMContentLoaded', calculateTotal);
+</script>
+{% endblock %}

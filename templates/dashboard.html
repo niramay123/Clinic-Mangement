@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="mb-4">ClinicWell Dashboard</h1>
+<p>Welcome, {{ current_user.username }}. Your role is: <strong>{{ current_user.role }}</strong></p>
+<hr>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+
+    {% if current_user.role == 'Admin' %}
+    <div class="col">
+        <div class="card h-100 bg-light border-dark shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-person-video3"></i> Admin Panel</h5>
+                <p class="card-text">Manage doctor profiles and link them to user accounts.</p>
+                <a href="{{ url_for('manage_doctors') }}" class="btn btn-dark">Manage Doctors</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if current_user.role in ['Admin', 'Receptionist', 'Doctor'] %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-people-fill"></i> Patient Management</h5>
+                <p class="card-text">Register new patients, search records, and view profiles.</p>
+                <a href="{{ url_for('list_patients') }}" class="btn btn-primary">Go to Patients</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-calendar-check"></i> Appointments</h5>
+                <p class="card-text">View and manage the appointment schedule for all doctors.</p>
+                <a href="{{ url_for('list_appointments') }}" class="btn btn-primary">Go to Appointments</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if current_user.role in ['Admin', 'Receptionist'] %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-receipt"></i> Clinic Invoicing</h5>
+                <p class="card-text">View and manage all patient invoices for payment.</p>
+                <a href="{{ url_for('list_invoices') }}" class="btn btn-primary">Go to Invoicing</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if current_user.role in ['Admin', 'Pharmacist'] %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-box-seam"></i> Pharmacy Inventory</h5>
+                <p class="card-text">Manage medicine stock, suppliers, and expiry dates.</p>
+                <a href="{{ url_for('inventory') }}" class="btn btn-primary">Go to Inventory</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-truck"></i> Supplier Management</h5>
+                <p class="card-text">Add, view, and manage medicine suppliers.</p>
+                <a href="{{ url_for('suppliers') }}" class="btn btn-primary">Go to Suppliers</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
